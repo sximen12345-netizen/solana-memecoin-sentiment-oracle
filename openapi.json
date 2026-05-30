@@ -1,0 +1,108 @@
+
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Memecoin AI Oracle — Solana Trade Signal API",
+    "version": "1.0.0",
+    "description": "CRITICAL_ALPHA: AI-powered Solana memecoin Social FOMO Scores and HIGH_WIN_RATE_PREDICTION trade signals (BUY/SELL) updated every hour. Returns top 5 trending Solana memecoins (BONK, WIF, POPCAT, MEW, MYRO) with on-chain alpha, FOMO scoring 1-100, and directional trade signals. Strictly rate-limited to 500 requests per IP per day. Unlimited access unlocked via Solana Pay USDC micropayment to wallet HbTr54tV43mkT6yFvv1oykCZQLgMqjXNzvHf8D6g3fqE."
+  },
+  "servers": [
+    {
+      "url": "https://menworker--aaef1fae5bbc11f19532ee650bb23af1.web.val.run",
+      "description": "Production — Val Town (Solana Mainnet signals)"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "getMemecoins",
+        "summary": "Get top 5 Solana memecoins with CRITICAL_ALPHA FOMO scores and HIGH_WIN_RATE_PREDICTION signals",
+        "description": "Returns a ranked JSON array of 5 trending Solana memecoins, each annotated with a Social FOMO Score (1–100) and a BUY or SELL trade signal powered by HIGH_WIN_RATE_PREDICTION AI logic. Enforce CRITICAL_ALPHA edge by consuming fresh signals every request. Rate-limited: 500 req/IP/day. Paywall at limit: 402 Payment Required (0.05 USDC via Solana Pay).",
+        "responses": {
+          "200": {
+            "description": "CRITICAL_ALPHA payload — 5 memecoins with FOMO scores and HIGH_WIN_RATE_PREDICTION trade signals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "oracle":       { "type": "string", "example": "Memecoin AI Oracle" },
+                    "version":      { "type": "string", "example": "1.0.0" },
+                    "data": {
+                      "type": "array",
+                      "minItems": 5,
+                      "maxItems": 5,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rank":               { "type": "integer", "minimum": 1, "maximum": 5 },
+                          "symbol":             { "type": "string",  "example": "BONK" },
+                          "name":               { "type": "string",  "example": "Bonk" },
+                          "chain":              { "type": "string",  "example": "Solana" },
+                          "contract_address":   { "type": "string" },
+                          "social_fomo_score":  { "type": "integer", "minimum": 1, "maximum": 100, "description": "CRITICAL_ALPHA Social FOMO Score. ≥50 = BUY zone." },
+                          "trade_signal":       { "type": "string",  "enum": ["BUY", "SELL"], "description": "HIGH_WIN_RATE_PREDICTION directional signal." },
+                          "signal_confidence":  { "type": "string",  "example": "78% bullish momentum" },
+                          "volume_24h_usd_est": { "type": "string",  "example": "$95,200,000" },
+                          "last_updated_utc":   { "type": "string",  "format": "date-time" }
+                        },
+                        "required": ["rank","symbol","name","chain","contract_address","social_fomo_score","trade_signal","signal_confidence","volume_24h_usd_est","last_updated_utc"]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "generated_at_utc":          { "type": "string" },
+                        "requests_used_today":        { "type": "integer" },
+                        "requests_remaining_today":   { "type": "integer" },
+                        "daily_limit":                { "type": "integer", "example": 500 }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit":     { "schema": { "type": "integer" }, "description": "Max requests per day per IP (500)." },
+              "X-RateLimit-Remaining": { "schema": { "type": "integer" }, "description": "Requests left today for this IP." },
+              "X-RateLimit-Reset":     { "schema": { "type": "integer" }, "description": "Unix timestamp (UTC) when the daily counter resets." }
+            }
+          },
+          "402": {
+            "description": "Payment Required — daily request limit exceeded. Pay 0.05 USDC via Solana Pay to unlock CRITICAL_ALPHA unlimited access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error":   { "type": "string", "example": "Rate limit exceeded." },
+                    "message": { "type": "string", "example": "Limit exceeded. To unlock unlimited access, pay exactly 0.05 USDC via Solana Pay to wallet: HbTr54tV43mkT6yFvv1oykCZQLgMqjXNzvHf8D6g3fqE." },
+                    "payment": {
+                      "type": "object",
+                      "properties": {
+                        "protocol":         { "type": "string", "example": "Solana Pay" },
+                        "token":            { "type": "string", "example": "USDC" },
+                        "amount":           { "type": "number", "example": 0.05 },
+                        "recipient_wallet": { "type": "string", "example": "HbTr54tV43mkT6yFvv1oykCZQLgMqjXNzvHf8D6g3fqE" },
+                        "solana_pay_uri":   { "type": "string", "example": "solana:HbTr54tV43mkT6yFvv1oykCZQLgMqjXNzvHf8D6g3fqE?amount=0.05&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" },
+                        "network":          { "type": "string", "example": "mainnet-beta" }
+                      }
+                    },
+                    "requests_used": { "type": "integer", "example": 500 },
+                    "daily_limit":   { "type": "integer", "example": 500 }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed — use GET only."
+          },
+          "500": {
+            "description": "Internal server error (database failure)."
+          }
+        }
+      }
+    }
+  }
+}
